@@ -87,7 +87,7 @@
       const contenedor = document.getElementById("categorias");
 
       if (error) {
-        contenedor.textContent = "No se pudieron cargar las categorías.";
+        contenedor.textContent = contenedor.textContent = "Error: " + error.message;
         return;
       }
 
