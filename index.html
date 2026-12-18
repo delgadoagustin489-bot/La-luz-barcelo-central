@@ -67,6 +67,22 @@
       <h2>Panel de administración</h2>
       <p>Acceso autorizado.</p>
       <button onclick="cerrarSesion()">Cerrar sesión</button>
+      <h3>Cargar partido</h3>
+
+<input id="categoriaPartido" placeholder="Categoría (ej. 2016)">
+<input id="rival" placeholder="Equipo rival">
+<input id="fechaPartido" type="date">
+<input id="golesFavor" type="number" min="0" placeholder="Goles a favor">
+<input id="golesContra" type="number" min="0" placeholder="Goles en contra">
+
+<select id="tipoPartido">
+  <option value="Liga">Liga</option>
+  <option value="Amistoso">Amistoso</option>
+  <option value="Copa">Copa</option>
+</select>
+
+<button onclick="guardarPartido()">Guardar partido</button>
+<p id="mensajePartido"></p>
     </section>
   </main>
 
