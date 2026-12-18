@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Luz Barceló Central</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101510;
+      color: white;
+      text-align: center;
+    }
+    header {
+      background: #17251a;
+      padding: 28px 15px;
+      border-bottom: 3px solid #e5d326;
+    }
+    h1 { color: #e5d326; }
+    main { padding: 25px 15px; }
+    input, button {
+      display: block;
+      width: 100%;
+      max-width: 350px;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 12px auto;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #e5d326;
+      border: 0;
+      font-weight: bold;
+    }
+    .card {
+      background: #1d2a20;
+      margin: 12px auto;
+      padding: 15px;
+      border-radius: 10px;
+      max-width: 400px;
+    }
+    #panel { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LA LUZ BARCELÓ CENTRAL</h1>
+    <p>Portal oficial del club · Temporada 2027</p>
+  </header>
+
+  <main>
+    <h2>Nuestras categorías</h2>
+    <div id="categorias">Cargando categorías...</div>
+
+    <section class="card">
+      <h2>Acceso de administración</h2>
+      <input id="email" type="email" placeholder="Correo electrónico">
+      <input id="password" type="password" placeholder="Contraseña">
+      <button onclick="iniciarSesion()">Ingresar</button>
+      <p id="mensaje"></p>
+    </section>
+
+    <section id="panel" class="card">
+      <h2>Panel de administración</h2>
+      <p>Acceso autorizado.</p>
+      <button onclick="cerrarSesion()">Cerrar sesión</button>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://alegtdpqilanzdupvyzc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_UyPbxWv9uo5jmJmJUuiR8w_oZe-X4Wn";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function cargarCategorias() {
+      const { data, error } = await db
+        .from("categorías")
+        .select("*");
+
+      const contenedor = document.getElementById("categorias");
+
+      if (error) {
+        contenedor.textContent = "No se pudieron cargar las categorías.";
+        return;
+      }
+
+      contenedor.innerHTML = "";
+
+      data.forEach(categoria => {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "card";
+        tarjeta.textContent = Object.values(categoria).find(
+          valor => typeof valor === "string"
+        ) || "Categoría";
+
+        contenedor.appendChild(tarjeta);
+      });
+    }
+
+    async function iniciarSesion() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const mensaje = document.getElementById("mensaje");
+
+      mensaje.textContent = "Verificando acceso...";
+
+      const { error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        mensaje.textContent = "No se pudo iniciar sesión. Revisá tus datos.";
+        return;
+      }
+
+      const { data, error: adminError } = await db.rpc(
+        "es_admin_del_club"
+      );
+
+      if (adminError || data !== true) {
+        await db.auth.signOut();
+        mensaje.textContent = "Este usuario no tiene permisos de administrador.";
+        return;
+      }
+
+      mensaje.textContent = "Acceso autorizado.";
+      document.getElementById("panel").style.display = "block";
+    }
+
+    async function cerrarSesion() {
+      await db.auth.signOut();
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("mensaje").textContent = "Sesión cerrada.";
+    }
+
+    cargarCategorias();
+  </script>
+</body>
+</html>
