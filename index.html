@@ -81,7 +81,7 @@
 
     async function cargarCategorias() {
       const { data, error } = await db
-        .from("categorías")
+        .from("categorias")
         .select("*");
 
       const contenedor = document.getElementById("categorias");
