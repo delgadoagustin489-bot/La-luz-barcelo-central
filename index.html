@@ -122,8 +122,8 @@
 async function guardarPartido() {
   const mensaje = document.getElementById("mensajePartido");
 
-  const categoria = document.getElementById("categoriaPartido").value.trim();
-  const rival = document.getElementById("rival").value.trim();
+  const categoria = document.getElementById("categoriaPartido").value;
+  const rival = document.getElementById("rival").value;
   const fecha = document.getElementById("fechaPartido").value;
   const golesFavor = document.getElementById("golesFavor").value;
   const golesContra = document.getElementById("golesContra").value;
@@ -134,10 +134,21 @@ async function guardarPartido() {
     return;
   }
 
+  const { data: categoriaData, error: categoriaError } = await db
+    .from("categorias")
+    .select("id")
+    .eq("nombre", categoria)
+    .single();
+
+  if (categoriaError) {
+    mensaje.textContent = "No se encontró esa categoría.";
+    return;
+  }
+
   const { error } = await db
     .from("partidos")
     .insert({
-      categoria: categoria,
+      categoria_id: categoriaData.id,
       rival: rival,
       fecha: fecha,
       goles_favor: Number(golesFavor),
