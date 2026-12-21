@@ -126,6 +126,32 @@
         contenedor.appendChild(tarjeta);
       });
     }
+    async function cargarResultados() {
+  const contenedor = document.getElementById("resultados");
+
+  const { data, error } = await db
+    .from("partidos")
+    .select("fecha, rival, goles_favor, goles_contra, tipo, categorias(nombre)")
+    .order("fecha", { ascending: false });
+
+  if (error) {
+    contenedor.textContent = "Error al cargar resultados.";
+    return;
+  }
+
+  contenedor.innerHTML = "";
+
+  data.forEach(partido => {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "card";
+    tarjeta.textContent =
+      (partido.categorias?.nombre || "Categoría") + " | La Luz " +
+      partido.goles_favor + " - " + partido.goles_contra + " " +
+      partido.rival + " | " + partido.fecha + " | " + partido.tipo;
+
+    contenedor.appendChild(tarjeta);
+  });
+}
 async function guardarPartido() {
   const mensaje = document.getElementById("mensajePartido");
 
@@ -208,6 +234,7 @@ async function guardarPartido() {
     }
 
     cargarCategorias();
+    cargarResultados();
   </script>
 </body>
 </html>
